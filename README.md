@@ -1,59 +1,42 @@
-# CRIMETRICS
+![Crimetrics](docs/banner.svg)
 
-**India · Reported crime · 2001–2024**
+# Crimetrics · Interactive demo
 
-[Dashboard guide](#dashboard-guide) · [Methodology](METHODOLOGY.md) · [Architecture](ARCHITECTURE.md) · [Contribute](CONTRIBUTING.md)
+Explore trends, rates and regional differences in a crime analytics dashboard. **All demo records, model scores and regions are synthetic.** No account is required. No private API is contacted.
 
-Crimetrics explores how recorded crime varies across Indian states and years using interactive maps, population-adjusted rates and historical model evaluation.
+![Next.js](https://img.shields.io/badge/Next.js-16-151515) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) [![Checks](https://github.com/keshavjangid0229-source/crimetrics/actions/workflows/ci.yml/badge.svg)](https://github.com/keshavjangid0229-source/crimetrics/actions/workflows/ci.yml)
 
-> **Status** · Tested locally. The project code and research inputs are private. A hosted dashboard is not yet available.
+![Overview with synthetic annual totals](docs/screenshots/overview.png)
 
-## Start with a question
+## Try it
 
-**Does the state with more recorded cases also have a higher rate per resident?**
+- Compare annual totals and population-adjusted rates across nine fictional regions.
+- Choose a year and select a red tile to see the category breakdown. Colour represents volume of records, not individual risk.
+- Explore illustrative model errors and export sample tables as CSV.
 
-1. Select a year in **Geography** and compare two states.
-2. Check their recorded totals in **State statistics**.
-3. Switch to **Population rates** and see whether the order changes.
-4. Check **Data quality** for differences in coverage.
+![Interactive grid of synthetic regions](docs/screenshots/geography.png)
 
-The [worked example](METHODOLOGY.md#counts-and-rates) shows how a region can have more cases and a lower rate.
+[Mobile view](docs/screenshots/mobile.png) · [Model view](docs/screenshots/models.png) · [Architecture](ARCHITECTURE.md) · [Licensing](docs/LICENSING.md)
 
-## Dashboard guide
+## Run locally
 
-| View | Question it helps answer |
-| --- | --- |
-| Overview | What stands out in the selected period? |
-| National trends | How have reported totals changed? |
-| Geography | Where are higher counts recorded? |
-| State statistics | How do two states compare? |
-| Crime categories | Which categories account for the total? |
-| Population rates | How does population size affect the comparison? |
-| Data quality | What gaps affect interpretation? |
-| Model evaluation | How far were estimates from historical observations? |
-| Methodology | How are the measures defined? |
+Use Node.js 22 and npm. No environment variables or database are needed.
 
-## Architecture
+~~~sh
+npm ci
+npm run dev
+~~~
+
+Open http://localhost:3000. Run the checks with npm run lint, node --test tests/routes.test.mjs and npm run build. To deploy the demo, import this repository on Vercel using the Next.js preset and root directory. Leave credentials unset.
 
 ~~~mermaid
 flowchart LR
-    A[Next.js dashboard] --> B[Server-side proxy]
-    B --> C[FastAPI service]
-    C --> D[DuckDB and Parquet]
-    C --> E[M03 Drift evaluation]
+  A[Local sample generator] --> B[React Query]
+  B --> C[Next.js dashboard]
+  C --> D[ECharts]
+  C --> E[MapLibre]
 ~~~
 
-**Interface** · TypeScript, MapLibre and ECharts  
-**Analytics** · Python, FastAPI and DuckDB
+The research edition uses a separately authenticated API. Its data, backend and historical model are private. This demo demonstrates the interface only. Upcoming work includes keyboard map controls and expanded accessibility tests.
 
-## Local validation
-
-| Check | Result |
-| --- | --- |
-| Backend tests | 238 passed |
-| Original API routes | 38 checked |
-| Frontend | Type checking, lint and production build passed |
-
-## Responsible use
-
-Reported crime depends on reporting practices, coverage and classification. A map colour cannot establish personal risk or predict an incident. Read the [interpretation notes](METHODOLOGY.md) before comparing regions.
+**Keshav Jangid · 2026** · The [MIT License](LICENSE) applies only to Keshav Jangid's original frontend code. Third-party dependencies, external datasets, research data, third-party assets and AI models retain their respective licenses. Backend code is excluded.

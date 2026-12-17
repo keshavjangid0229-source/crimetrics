@@ -1,26 +1,15 @@
-# Architecture and setup
+# Frontend architecture
 
-[Back to Crimetrics](README.md)
+The public application has no connection to the research service. It uses deterministic sample rows and an in-memory React Query cache. A year and region always resolve to the same figures. A schematic grid avoids suggesting the sample counts describe real jurisdictions.
 
-| Component | Responsibility | Planned host |
-| --- | --- | --- |
-| Next.js frontend | Charts, maps and tables | Vercel Hobby |
-| Server-side proxy | Authenticate requests and validate routes | Vercel |
-| FastAPI service | Historical aggregates and evaluation results | Render Free |
-| DuckDB and Parquet | Read-only queries | Private backend storage |
+| Directory | Role |
+| --- | --- |
+| src/app | Next.js pages, typography and responsive layout |
+| src/components | Filters, tables, chart and map rendering |
+| src/lib | Synthetic generator, formatting and validation |
+| src/hooks | Query adapter for the dashboard |
+| tests | View and isolation checks |
 
-## Setup for authorized maintainers
+## API boundary
 
-Running the dashboard requires access to both private source repositories and approved research inputs.
-
-1. Create a Python 3.11 virtual environment in the backend checkout. Run **python -m pip install -r requirements.txt**.
-2. Follow the private environment template. Configure approved data access and server credentials in a secret manager. Start **python serve.py** and confirm readiness.
-3. In the frontend checkout run **npm ci**. Configure the trusted backend origin and authentication settings on the server.
-4. Run **npm run lint**, **npx tsc --noEmit** and **npm run build**. Start with **npm start**.
-5. Check authenticated views, unauthorized requests, map loading and missing-data handling.
-
-## Deployment boundaries
-
-The browser sends requests to the same origin. The proxy attaches the service credential on the server. Private data files and evaluation artifacts stay outside the browser bundle. The backend validates inputs before serving analytical requests.
-
-Release checks include data permissions, free-plan capacity, cold starts and memory under concurrent requests.
+The demo exposes no research endpoint. The separate private service accepts authorized GET requests for historical aggregates. The private server proxy validates allowed query parameters and attaches its credential on the server. Research endpoints reject anonymous requests. Public clients have no backend credentials or route to that service.

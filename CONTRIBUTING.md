@@ -1,9 +1,3 @@
-# Contributing to Crimetrics
+# Contributions
 
-[Back to Crimetrics](README.md)
-
-Documentation fixes and questions about the methodology are welcome. Open an issue with a short title, the relevant section and the change you suggest.
-
-For a dashboard issue, include the view, year, measure, expected result and observed behaviour. Use fictional examples when possible. Remove personal details before sharing screenshots.
-
-Keep credentials, private links, incident records, model files and unpublished results out of issues and pull requests. Report security concerns privately to the maintainer.
+Use synthetic examples only. Run the tests and production build listed in the README. Include the affected view, reproduction steps and the expected result. Follow SECURITY.md for confidential reports.
