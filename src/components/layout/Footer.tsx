@@ -1,0 +1,1 @@
+export default function Footer(){return <footer>Crimetrics · Synthetic demo · Fictional figures only</footer>}
