@@ -1,0 +1,1 @@
+export default function Loading(){return <section className="loading" role="status">Loading records…</section>}

@@ -1,0 +1,1 @@
+export default function Dropdown(props:React.ComponentProps<"select">){return <select {...props}/>}

@@ -1,0 +1,1 @@
+export default function ErrorState({retry}:{retry:()=>void}){return <section role="alert">Data unavailable <button onClick={retry}>Retry</button></section>}
