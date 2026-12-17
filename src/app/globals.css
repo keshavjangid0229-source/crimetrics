@@ -1,0 +1,316 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: black;
+  color: #f5f5f5;
+  font:
+    13px/1.6 "Segoe UI",
+    Arial,
+    sans-serif;
+  --line: 1px solid #ffffff1f;
+  --gold: #d5a05b;
+  color-scheme: dark;
+}
+.shell {
+  display: grid;
+  grid-template-columns: 214px minmax(0, 1fr);
+}
+.small {
+  grid-template-columns: 60px minmax(0, 1fr);
+}
+aside,
+section,
+details,
+button,
+select,
+input,
+nav {
+  background: #0a0a0add;
+  border: var(--line);
+  border-radius: 11px;
+  backdrop-filter: blur(20px);
+  box-shadow: inset 0 1px #ffffff07;
+}
+aside {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 0 9px;
+  overflow: auto;
+  border-radius: 0;
+  border-width: 0 1px 0 0;
+}
+aside strong,
+nav,
+header,
+a,
+button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+aside strong {
+  height: 52px;
+  justify-content: center;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+label {
+  display: block;
+  margin: 21px 10px 6px;
+  color: #858585;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+a {
+  font-size: 11px;
+  padding: 11px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: 0.22s;
+}
+a[aria-current],
+a:hover,
+button:hover {
+  background: #d5a05b12;
+  color: var(--gold);
+  border-color: #d5a05b48;
+}
+a:hover {
+  transform: translateX(2px);
+}
+.small aside span,
+.small label {
+  display: none;
+}
+.small aside strong {
+  font-size: 11px;
+}
+nav {
+  height: 52px;
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding: 0 18px;
+  color: #a3a3a3;
+  font-size: 11px;
+}
+nav b {
+  margin-left: auto;
+  color: var(--gold);
+}
+article {
+  margin: auto;
+  max-width: 1760px;
+  padding: 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+header {
+  flex-wrap: wrap;
+}
+h1,
+h2 {
+  margin-right: auto;
+  color: #f5f5f5;
+}
+h1 {
+  font-size: clamp(22px, 2vw, 24px);
+}
+h2 {
+  font-size: 13px;
+}
+p,
+dt,
+th {
+  color: #a3a3a3;
+}
+em {
+  font-style: normal;
+  color: var(--gold);
+  font-size: 11px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+section,
+details {
+  padding: 14px;
+  min-width: 0;
+  transition: 0.22s;
+  overflow-wrap: anywhere;
+}
+.cards section {
+  font-size: 11px;
+  color: #a3a3a3;
+  background: linear-gradient(115deg, #080808 30%, #191611 48%, #080808 66%)
+    100%/320%;
+  transition:
+    background-position 0.65s,
+    transform 0.22s;
+}
+.cards section:hover {
+  transform: translateY(-2px);
+  background-position: 0;
+}
+.cards strong {
+  display: block;
+  color: #f5f5f5;
+  font-size: clamp(21px, 1.8vw, 26px);
+  margin-top: 4px;
+}
+button,
+input,
+select {
+  padding: 6px 10px;
+  max-width: 100%;
+  font-size: 11px;
+}
+input {
+  width: 150px;
+}
+button,
+summary,
+select {
+  cursor: pointer;
+}
+option {
+  background: #111;
+}
+.scroll {
+  overflow: auto;
+  max-height: 410px;
+  margin-top: 10px;
+}
+table {
+  min-width: 100%;
+  white-space: nowrap;
+  text-align: right;
+  font-size: 11px;
+}
+td,
+th {
+  padding: 0 10px;
+  height: 36px;
+  border-bottom: var(--line);
+}
+th {
+  position: sticky;
+  top: 0;
+  background: #101010;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tr:hover {
+  background: #d5a05b10;
+}
+dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 24%) minmax(0, 1fr);
+  padding: 8px 0;
+  border-bottom: var(--line);
+}
+dd dl > div {
+  display: block;
+}
+summary {
+  text-transform: capitalize;
+}
+.loading {
+  height: 290px;
+  background: linear-gradient(#151515 55%, transparent 55%) 0 0/100% 40px;
+  animation: pulse 1s infinite alternate;
+}
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}
+@media (max-width: 1100px) {
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .shell {
+    display: block;
+  }
+  aside {
+    position: static;
+    height: auto;
+    display: flex;
+    overflow: auto;
+    align-items: center;
+    gap: 8px;
+  }
+  aside strong {
+    font-size: 12px;
+  }
+  aside label {
+    display: none;
+  }
+  a {
+    white-space: nowrap;
+  }
+  article {
+    padding: 12px;
+  }
+  nav {
+    font-size: 10px;
+    padding: 0 10px;
+  }
+}
+@media (max-width: 550px) {
+  .cards {
+    gap: 6px;
+  }
+  .cards section {
+    padding: 9px;
+    font-size: 10px;
+  }
+  .cards strong {
+    font-size: 16px;
+  }
+  section {
+    padding: 10px;
+  }
+  dl > div {
+    display: block;
+  }
+  nav {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+section:has(.echarts-for-react) {
+  overflow: hidden;
+}
+input {
+  width: 210px;
+}
+aside svg {
+  flex-shrink: 0;
+}
+
+aside > strong,
+main h1 {
+  font-family: "Segoe UI", sans-serif;
+}
+
+footer{margin-top:32px;font-size:12px;opacity:.75} aside strong,article>header h1{font-family:SpaceX,"Segoe UI",sans-serif}
+
+nav b{color:#ebba70!important} article>header em{display:block!important;color:#ebba70}
