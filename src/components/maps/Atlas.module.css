@@ -70,3 +70,19 @@
     font-size: 10px;
   }
 }
+
+
+.pin {
+  display:block; max-width:155px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  background:#101012f5; color:#fff; border:1px solid #fff4; border-radius:6px; padding:3px 7px;
+  line-height:16px; font:600 11px/16px "Segoe UI",sans-serif; box-shadow:0 3px 10px #0006;
+}
+.pin:hover,.pin[aria-pressed=true] {background:#ffe3a5;color:#20160c;border-color:white;z-index:4}
+.summary {margin-top:10px;padding:9px 12px;background:#dfab5a12;border-left:2px solid #e6b065}
+.summary h3 {margin:0}
+.tools {display:flex;gap:6px;margin:10px 0}
+.panel input {width:100%;background:#090909;border:1px solid #ffffff30;color:white;border-radius:8px;padding:8px 10px}
+.citylist {max-height:166px;overflow:auto;margin-top:7px;scrollbar-width:thin}
+.citylist button {width:100%;justify-content:space-between;background:none;box-shadow:none;border:0;border-radius:0;border-bottom:1px solid #ffffff12;padding:7px;font-variant-numeric:tabular-nums}
+.citylist button[aria-pressed=true],.citylist button:hover {color:#ffcf8a;background:#ffffff09}
+.panel a {padding:0;color:#e4b16a}
