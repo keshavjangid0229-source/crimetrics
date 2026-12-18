@@ -14,7 +14,7 @@ Explore trends, rates and regional differences in a crime analytics dashboard. *
 
 - Compare annual totals and population-adjusted rates across 36 Indian states and union territories.
 - [Open the interactive India map](https://crimetrics.vercel.app/dashboard/geography), choose a year and hover to preview totals. Click or tap a state to zoom into its main cities and areas. Pick a city marker or search for Shahdara in Delhi. Compare the local breakdown with the state total. Colour represents volume of records, not individual risk.
-- Explore illustrative model errors and export sample tables as CSV.
+- [Replay M03 Drift](https://crimetrics.vercel.app/dashboard/models) on simulated annual totals. Select 2019–2023 to compare the estimate, sample count and error. Each estimate uses the last available count plus the average yearly change since 2001.
 
 [![Interactive India map showing simulated case counts and a state breakdown](docs/screenshots/geography.png)](https://crimetrics.vercel.app/dashboard/geography)
 
@@ -49,6 +49,6 @@ flowchart LR
   C --> E[MapLibre]
 ~~~
 
-The research edition uses a separately authenticated API. [Service readiness](https://crimetrics-backend.onrender.com/ready) reports availability only. Its data, backend and historical model are private. This demo demonstrates the interface only. Upcoming work includes keyboard map controls and expanded accessibility tests.
+The research edition uses a separately authenticated API. [Service readiness](https://crimetrics-backend.onrender.com/ready) reports availability only. Its data, backend and historical model are private. [Sign in to view original M03 results](https://crimetrics-frontend.vercel.app/dashboard/models). The private backend reproduces each national estimate from the saved model and checks it against the Colab evaluation. No future or city-level predictions are made. Upcoming work includes keyboard map controls and expanded accessibility tests.
 
 **Keshav Jangid · 2026** · The [MIT License](LICENSE) applies only to Keshav Jangid's original frontend code. Third-party dependencies, external datasets, research data, third-party assets and AI models retain their respective licenses. Backend code is excluded.
