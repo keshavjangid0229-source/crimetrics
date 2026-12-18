@@ -1,15 +1,15 @@
 import type {Payload} from "@/types"
-const areas=["Amber Hills","Copper Bay","Willow Vale","Juniper","Stone Ridge","Riverbend","Birch Grove","Silver Lake","Suncrest"]
+const areas=["Andaman & Nicobar","Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chandigarh","Chhattisgarh","Dadra and Nagar Haveli and Daman and Diu","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Lakshadweep","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal"]
 const labels=["Theft","Fraud","Arson","Other"]
 function states(year:number){
  return areas.map((state_ut,i)=>{
- const total_crimes=Math.round((i+2)*(640+(year-2001)*27+115*Math.sin(year*.71+i*.55)))
+ const total_crimes=Math.round((10+((i*17+5)%31))*(650+(year-2001)*22+380*Math.sin(year*.71+i*2.55)))
  const population=(i+5)*430000+(year-2001)*6000
  return {state_ut,year,total_crimes,population,total_crimes_rate_per_lakh:total_crimes*1e5/population}
  })
 }
 function counts(total:number){
- const a=Math.floor(total*.42),b=Math.floor(total*.24),c=Math.floor(total*.06)
+ const a=Math.floor(total*(.18+total%27/100)),b=Math.floor(total*(.18+total%19/100)),c=Math.floor(total*(.05+total%11/100))
  return [a,b,c,total-a-b-c]
 }
 function total(year:number){
@@ -37,10 +37,8 @@ export function sample(input:string):Payload{
  const n=records.find(r=>r.state_ut===state)?.total_crimes||0
  return {synthetic:true,total:n,counts:Object.fromEntries(labels.map((l,i)=>[l,counts(n)[i]]))}
  }
- if(path.startsWith("geography/boundaries/"))return {type:"FeatureCollection",year,features:areas.map((state_ut,i)=>{
- const x=70+i%3*8,y=10+Math.floor(i/3)*8
- return {type:"Feature",properties:{state_ut},geometry:{type:"Polygon",coordinates:[[[x,y],[x+8,y],[x+8,y+8],[x,y+8],[x,y]]]}}
- })}
+ // DataMeet India community via geoBoundaries gbOpen, CC BY 2.5 IN. Rounded coordinates.
+ if(path.startsWith("geography/boundaries/"))return {type:"FeatureCollection",year}
  if(path==="dashboard/models"){
  const data=[2019,2020,2021,2022,2023].map((evaluation_year,i)=>{
  const actual=total(evaluation_year).total_crimes,predicted=actual+[700,-1650,320,1050,-490][i]
@@ -52,5 +50,5 @@ export function sample(input:string):Payload{
  }
  if(path==="national/trend"||path==="population/national")return result(series)
  if(path.startsWith("national/year/"))return result(total(year))
- return result({source:"Synthetic demonstration",view:path,regions:9,years:"2001–2024",records:216,real_data:false})
+ return result({source:"Synthetic demonstration",view:path,regions:areas.length,years:"2001–2024",records:areas.length*24,real_data:false})
 }
