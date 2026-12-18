@@ -26,7 +26,7 @@ const notes = [
   "Categories overlap. Do not add their counts. Missing records remain unavailable.",
   "Reported cases per 100,000 people using the reference population.  All populations and rates are fictional.",
   "Explore India’s 36 states and union territories. All crime figures are simulated.",
-  "M03 Drift · Training 2001–2018 · Rolling validation 2011–2018 · Holdout 2019–2023. Limited generalization. Interval calibration has not been established.",
+  "M03 Drift · Synthetic national series · Rolling validation 2011–2018 · Historical replay 2019–2023.",
   "Review coverage and missing values before comparing periods.",
   "The project repairs and standardizes annual records, reconciles state and national totals and preserves missing observations. Source verification remains pending.",
 ];
@@ -76,7 +76,7 @@ const extras = [
   "categories/coverage dashboard/categories",
   "population/overview population/coverage population/methodology",
   "geography/overview geography/coverage geography/methodology",
-  "models/overview models/comparison models/validation models/holdout models/uncertainty models/methodology",
+  "",
   "metadata policy",
   "policy national/framework population/methodology geography/methodology models/methodology",
 ];
@@ -146,6 +146,14 @@ function View({ i }: { i: number }) {
   const comparison = rows(part("comparison").data),
     holdout = rows(part("holdout").data),
     metrics = object(part("holdout").metrics);
+  const modelQuery = useApi(i === 0 ? "dashboard/models" : "");
+  const evaluation = i === 0
+    ? object(object(object(modelQuery.data?.data).holdout).data)
+    : part("holdout");
+  const [modelYear, setModelYear] = useState(2023);
+  const record = rows(evaluation.data).find(r=>r.evaluation_year === modelYear);
+  const observed = Number(record?.actual), estimate = Number(record?.predicted);
+  const ready = Number.isFinite(observed) && Number.isFinite(estimate);
   const cards =
     i === 6
       ? {
@@ -156,7 +164,7 @@ function View({ i }: { i: number }) {
         }
       : i === 0
         ? {
-            "Reported cases · 2023": k.latest_comparable_reported_cases,
+            "Sample cases · 2023": k.latest_comparable_reported_cases,
             "Annual change (%)": last?.change_pct,
             "IPC rate per lakh": k.latest_ipc_rate_per_lakh,
             "State-year records": k.state_year_records,
@@ -246,6 +254,26 @@ function View({ i }: { i: number }) {
                   ))}
                 </div>
               )}
+              {(i === 0 || i === 6) && (
+                <section style={{borderColor:"#d5a05b66",margin:"16px 0"}}>
+                  <header>
+                    <h2>M03 Drift · Synthetic replay</h2>
+                    <select aria-label="M03 evaluation year" value={modelYear} onChange={e=>setModelYear(Number(e.target.value))}>
+                      {[2019,2020,2021,2022,2023].map(y=><option key={y}>{y}</option>)}
+                    </select>
+                  </header>
+                  {ready ? (
+                    <div className="cards" aria-live="polite">
+                      <StatCard label={"Sample count · "+modelYear} value={observed}/>
+                      <StatCard label="M03 estimate" value={Math.round(estimate)}/>
+                      <StatCard label="Absolute error" value={Math.round(Math.abs(estimate-observed))}/>
+                      <StatCard label="Error (%)" value={observed?100*Math.abs(observed-estimate)/observed:null}/>
+                    </div>
+                  ) : <p>{modelQuery.isLoading?"Loading evaluation…":"Verified evaluation unavailable."}</p>}
+                  <p>The Drift formula runs on simulated national totals. Sign in for the original Colab results. Each estimate uses only years before {modelYear}.</p>
+                  <a style={{color:"#edc080",width:"fit-content",borderColor:"#d5a05b66"}} href="https://crimetrics-frontend.vercel.app/dashboard/models">Open original M03 results · Sign in →</a>
+                </section>
+              )}
               {i === 5 && other.data && <Atlas geo={other.data} data={data} />}
               {i < 6 &&
                 (data.length ? (
@@ -291,16 +319,12 @@ function View({ i }: { i: number }) {
                     fields={["MAE"]}
                   />
                   <Chart
-                    title="Holdout · Historical intervals"
+                    title="M03 Drift · Sample counts vs estimates"
                     data={holdout}
                     axis="evaluation_year"
                     fields={[
                       "actual",
                       "predicted",
-                      "lower_80",
-                      "upper_80",
-                      "lower_95",
-                      "upper_95",
                     ]}
                   />
                   <Table title="Candidate comparison" data={comparison} />
@@ -309,10 +333,7 @@ function View({ i }: { i: number }) {
                     data={rows(part("validation").data)}
                   />
                   <Table title="Holdout" data={holdout} />
-                  <Table
-                    title="Interval coverage"
-                    data={rows(part("uncertainty").data)}
-                  />
+
                 </>
               )}
               {i === 7 && (
@@ -337,9 +358,9 @@ function View({ i }: { i: number }) {
               Boundaries © DataMeet India community via geoBoundaries gbOpen · Simplified and rounded · Fixed for all years · <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 IN</a>
             </p>
           )}
-          {i === 8 && <section><h2>Sample generator</h2><p>36 states and union territories use a deterministic annual trend and a repeating cycle. Model scores are illustrative. No private API is contacted.</p></section>}
-          <h2>Research details</h2>
-          {extras[i].split(" ").map((p) => (
+          {i === 8 && <section><h2>Sample generator</h2><p>36 states and union territories use a deterministic annual trend and a repeating cycle. M03 Drift estimates use the previous total plus average annual change since 2001. No private API is contacted.</p></section>}
+          {i!==6 && <h2>Research details</h2>}
+          {extras[i].split(" ").filter(Boolean).map((p) => (
             <Detail
               path={p === "dashboard/categories" ? p + "?year=" + year : p}
               key={p}
