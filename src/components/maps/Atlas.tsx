@@ -1,3 +1,4 @@
+import boundaries from "@/lib/india.json";
 import { useEffect, useRef, useState } from "react";
 import * as maplibre from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -43,7 +44,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
   const top = items.find(([, n]) => n != null && n > 0);
   useEffect(() => {
     try {
-      const f = structuredClone(geo) as unknown as GeoJSON.FeatureCollection;
+      const f = structuredClone({...geo,features:boundaries}) as unknown as GeoJSON.FeatureCollection;
       for (const feature of f.features)
         if (feature.properties)
           feature.properties.count =
@@ -93,7 +94,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
             },
           ],
         },
-        bounds: [67, 6, 98, 38],
+        bounds: [67, 6, 98, 38], renderWorldCopies: false, dragRotate: false,
         fitBoundsOptions: { padding: 16 },
       });
       instance.current = m;
@@ -152,7 +153,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
   return (
     <section>
       <header>
-        <h2>Reported cases · {year}</h2>
+        <h2>India · Synthetic cases · {year}</h2>
         <select
           aria-label="State or union territory"
           value={state}
@@ -164,14 +165,13 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
         </select>
       </header>
       <p>
-        Brighter red means more reported cases in this year. Counts reflect
-        population and reporting differences. Select a region to explore its
-        records.
+        Brighter red shows higher synthetic counts. Tap a state, hover for totals or pinch to zoom. These examples do not represent actual crime or risk.
       </p>
       <div className={styles.grid}>
         <div>
           {error && <p>Map unavailable. Choose a region above.</p>}
-          <div ref={ref} style={{ height: error ? 0 : 410 }} />
+          <div ref={ref} style={{ height: error ? 0 : "clamp(360px,60vh,640px)" }} />
+          <button type="button" onClick={()=>instance.current?.fitBounds([67,6,98,38],{padding:16,duration:350})}>Reset India view</button>
           <div className={styles.scale} />
           <div className={styles.labels}>
             {[0, 0.25, 0.5, 0.75, 1].map((n) => (
@@ -179,8 +179,8 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
             ))}
           </div>
           <p>
-            Grey · No total available &nbsp; | &nbsp; Missing boundaries ·{" "}
-            {String(geo.missing_geometries)}
+            Map coverage · 
+            {boundaries.length} states and union territories
           </p>
         </div>
         <div className={styles.panel} aria-live="polite">
@@ -192,14 +192,14 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
                 year +
                 ", " +
                 label(top[0]) +
-                " had the highest reported count among available categories in " +
+                " had the highest synthetic count among available categories in " +
                 state +
                 ", with " +
                 format(top[1]) +
                 " cases."
               : "No category summary available."}
           </p>
-          <h3>Reported categories · {items.length}</h3>
+          <h3>Synthetic categories · {items.length}</h3>
           <div className={styles.list}>
             {items.map(([k, n]) => (
               <div key={k}>
