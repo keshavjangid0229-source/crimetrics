@@ -11,6 +11,44 @@ import { useMemo } from "react";
 type Place = [string,number,number];
 type City = {name:string; point:[number,number]; cases:number; counts:number[]};
 const places = directory as unknown as Record<string,Place[]>;
+const highlights:Record<string,string[]> = {
+ "Ladakh": ["Leh", "Kargil", "Padam"],
+ "Jammu & Kashmir": ["Srinagar", "Jammu", "Anantnag", "Baramula", "Udhampur"],
+ "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tirunelveli", "Salem", "Tiruchirappalli"],
+ "Nagaland": ["Dimapur", "Kohima", "Wokha", "Tuensang", "Mokokchung", "Zunheboto"],
+ "Arunachal Pradesh": ["Itanagar", "Pasighat", "Seppa", "Naharlagun"],
+ "Uttar Pradesh": ["Lucknow", "Kanpur", "Agra", "Varanasi", "Meerut", "Prayagraj"],
+ "Telangana": ["Hyderabad", "Warangal", "Nizamabad", "Karimnagar", "Khammam"],
+ "Himachal Pradesh": ["Shimla", "Manali", "Dharamshala", "Kullu", "Mandi", "Solan"],
+ "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Kolhapur"],
+ "Karnataka": ["Bengaluru", "Hubballi", "Mysuru", "Kalaburagi", "Mangaluru", "Belagavi"],
+ "Andhra Pradesh": ["Visakhapatnam", "Vijayawada", "Guntur", "Nellore", "Kurnool", "Tirupati"],
+ "Haryana": ["Faridabad", "Gurugram", "Rohtak", "Hisar", "Karnal", "Panipat"],
+ "Manipur": ["Imphal", "Churachandpur", "Thoubal", "Kakching", "Ukhrul", "Keirao Bitra"],
+ "Goa": ["Panjim", "Madgaon", "Vasco da Gama", "Mapusa"],
+ "Rajasthan": ["Jaipur", "Jodhpur", "Kota", "Bikaner", "Ajmer", "Udaipur"],
+ "Bihar": ["Patna", "Gaya", "Bhagalpur", "Muzaffarpur", "Bihar Sharif", "Darbhanga"],
+ "Madhya Pradesh": ["Bhopal", "Indore", "Jabalpur", "Gwalior", "Ujjain"],
+ "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar", "Gandhinagar"],
+ "Kerala": ["Kochi", "Thiruvananthapuram", "Kozhikode", "Thrissur", "Kollam"],
+ "Puducherry": ["Puducherry", "Karaikal"],
+ "Uttarakhand": ["Dehradun", "Haridwar", "Rudrapur", "Haldwani", "Roorkee", "Kashipur"],
+ "Chhattisgarh": ["Raipur", "Bhilai", "Korba", "Bilaspur", "Durg", "Raj-Nandgaon"],
+ "Punjab": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala", "Bathinda", "Pathankot"],
+ "Meghalaya": ["Shillong", "Tura", "Nongstoin"],
+ "West Bengal": ["Kolkata", "Siliguri", "Durgapur", "Asansol", "Howrah"],
+ "Assam": ["Guwahati", "Silchar", "Dibrugarh", "Jorhat", "Nagaon", "Tinsukia"],
+ "Odisha": ["Bhubaneswar", "Cuttack", "Rourkela", "Brahmapur", "Sambalpur"],
+ "Tripura": ["Agartala", "Dharmanagar", "Udaipur", "Kailashahar", "Bisalgarh", "Teliamura"],
+ "Delhi": ["Shahdara", "New Delhi", "Dwarka", "Rohini", "Narela", "Najafgarh"],
+ "Jharkhand": ["Ranchi", "Jamshedpur", "Dhanbad", "Bokaro", "Deoghar"],
+ "Mizoram": ["Aizawl", "Lunglei", "Saiha", "Kolasib", "Serchhip"],
+ "Sikkim": ["Gangtok", "Namchi", "Rangpo", "Singtam", "Rhenok", "Mangan"],
+ "Dadra and Nagar Haveli and Daman and Diu": ["Silvassa", "Daman", "Diu"],
+ "Andaman & Nicobar": ["Port Blair", "Diglipur", "Rangat", "Mayabandar"],
+ "Lakshadweep": ["Kavaratti", "Andrott", "Minicoy", "Agatti", "Kadmat", "Chetlat"],
+ "Chandigarh": ["Chandigarh", "Mauli Jagran", "Behlana"]
+};
 const country:[number,number,number,number]=[67,6,98,38];
 function extent(state:string) {
   const geometry=boundaries.find(f=>f.properties.state_ut===state)!.geometry;
@@ -93,7 +131,10 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
   const cities=useMemo(()=>distribute(state,year,items),[state,year,items]);
   const city=cities.find(r=>r.name===place);
   const shown=items.map(([k,n],i)=>({k,n:city?city.counts[i]:n||0})).sort((a,b)=>b.n-a.n);
-  const filtered=cities.filter(r=>r.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const major=useMemo(()=>highlights[state].map(name=>cities.find(r=>r.name===name)).filter((r):r is City=>!!r),[cities,state]);
+  const visible=useMemo(()=>city?[city,...major.filter(r=>r!==city)]:major,[city,major]);
+  const search=query.trim().toLowerCase();
+  const filtered=search?cities.filter(r=>r.name.toLowerCase().includes(search)):visible;
 
   useEffect(() => {
     try {
@@ -160,9 +201,8 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
       });
       m.addControl(new maplibre.NavigationControl());
       m.on("error", () => setError(true));
-      let timer:number|undefined, candidate="";
       const popup=new maplibre.Popup({closeButton:false,closeOnClick:false,className:styles.tip});
-      const cancel=()=>{window.clearTimeout(timer);candidate="";popup.remove();m.getCanvas().style.cursor=""};
+      const cancel=()=>{popup.remove();m.getCanvas().style.cursor=""};
       stopHover.current=cancel;
       m.on("movestart",cancel);
       m.on("click","regions",e=>{
@@ -174,12 +214,9 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
         if(m.isMoving()||locked.current||e.originalEvent.buttons)return;
         const p=e.features?.[0].properties;
         if(!p)return;
-        if(candidate!==p.state_ut){
-          cancel();candidate=p.state_ut;
-          timer=window.setTimeout(()=>{if(!locked.current&&!m.isMoving()&&candidate)openState(candidate)},420);
-        }
+
         m.getCanvas().style.cursor="pointer";
-        popup.setLngLat(e.lngLat).setText(candidate+" · "+format(p.count)+" simulated").addTo(m);
+        popup.setLngLat(e.lngLat).setText(p.state_ut+" · "+format(p.count)+" simulated").addTo(m);
       });
       m.on("mouseleave","regions",cancel);
       m.on("load",()=>{
@@ -213,7 +250,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
       if(!focus)return;
       const canvas=m.getCanvas(),w=canvas.clientWidth,h=canvas.clientHeight;
       const used:number[][]=[];
-      const list=city?[city,...cities.filter(r=>r!==city)]:cities;
+      const list=visible;
       for(const r of list){
         const {x,y}=m.project(r.point),half=12+Math.min(74,r.name.length*3.6);
         if(x<half||x>w-half||y<35||y>h-5||(x>w-52&&y<145))continue;
@@ -225,13 +262,13 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
         el.title=r.name+" · "+format(r.cases)+" synthetic cases";
         el.onclick=e=>{e.stopPropagation();pickCity(r.name,r.point)};
         labels.push(new maplibre.Marker({element:el,anchor:"bottom",offset:[0,-5]}).setLngLat(r.point).addTo(m));
-        if(labels.length>=24)break;
+        
       }
     };
     const sync=()=>{
       m.setFilter("selection",["==","state_ut",state]);
       m.setPaintProperty("regions","fill-opacity",focus?["case",["==",["get","state_ut"],state],1,.24]:1);
-      m.getSource<maplibre.GeoJSONSource>("places")?.setData({type:"FeatureCollection",features:focus?cities.map(r=>({
+      m.getSource<maplibre.GeoJSONSource>("places")?.setData({type:"FeatureCollection",features:focus?visible.map(r=>({
         type:"Feature",geometry:{type:"Point",coordinates:r.point},properties:{name:r.name,cases:r.cases,x:r.point[0],y:r.point[1]}
       })):[]});
       if(!m.isMoving())draw();
@@ -239,7 +276,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
     if(m.getLayer("dots"))sync();else m.once("load",sync);
     m.on("moveend",draw);
     return ()=>{m.off("load",sync);m.off("moveend",draw);clear()};
-  },[state,focus,city,cities,geo,data]);
+  },[state,focus,city,visible,geo,data]);
 
   return (
     <section>
@@ -256,7 +293,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
         </select>
       </header>
       <p>
-        Brighter red shows higher synthetic counts. Hover briefly or tap a state to zoom. Pick a marker or search the locality list. These examples do not represent actual crime or risk.
+        Brighter red shows higher synthetic counts. Hover for totals. Click or tap a state to zoom to major cities. Search for other localities. These examples do not represent actual crime or risk.
       </p>
       <div className={styles.grid}>
         <div>
@@ -289,7 +326,7 @@ export default function Atlas({ geo, data }: { geo: Payload; data: Row[] }) {
             <button onClick={()=>openState(state)}>{city?"Back to state":"Zoom to state"}</button>
             <button onClick={reset}>All India</button>
           </div>
-          <h3>Cities &amp; localities · {cities.length}</h3>
+          <h3>{search?"Search results":city&&!major.includes(city)?"Selected place & major cities":"Major cities & areas"} · {filtered.length}</h3>
           <input type="search" aria-label="Search cities and localities" placeholder="Find a city or locality" value={query} onChange={e=>setQuery(e.target.value)}/>
           <div className={styles.citylist}>
           {filtered.map(r=><button key={r.name} aria-pressed={place===r.name} onClick={()=>{
