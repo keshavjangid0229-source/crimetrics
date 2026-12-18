@@ -40,14 +40,28 @@ export function sample(input:string):Payload{
  // DataMeet India community via geoBoundaries gbOpen, CC BY 2.5 IN. Rounded coordinates.
  if(path.startsWith("geography/boundaries/"))return {type:"FeatureCollection",year}
  if(path==="dashboard/models"){
- const data=[2019,2020,2021,2022,2023].map((evaluation_year,i)=>{
- const actual=total(evaluation_year).total_crimes,predicted=actual+[700,-1650,320,1050,-490][i]
- return {evaluation_year,actual,predicted,lower_80:predicted-900,upper_80:predicted+900,lower_95:predicted-1800,upper_95:predicted+1800}})
- const mean=(f:(x:typeof data[number])=>number)=>data.reduce((s,r)=>s+f(r),0)/data.length
- const metrics={MAE:mean(r=>Math.abs(r.actual-r.predicted)),RMSE:Math.sqrt(mean(r=>(r.actual-r.predicted)**2)),MAPE:mean(r=>100*Math.abs(r.actual-r.predicted)/r.actual)}
- const comparison=["Naive","Mean","Drift","Linear","SES","Holt","ARIMA"].map((model_name,i)=>({model_id:"M0"+(i+1),model_name,MAE:[920,1840,540,820,1110,760,640][i]}))
- return result({comparison:{data:result(comparison)},holdout:{data:{data,metrics}},validation:{data:result(comparison)},uncertainty:{data:result([{interval:"80%",covered:2},{interval:"95%",covered:5}])}})
+   // Each estimate uses only synthetic observations before its evaluation year.
+   const evaluate=(year:number)=>{
+     const prior=Array.from({length:year-2001},(_,i)=>total(2001+i).total_crimes)
+     const last=prior[prior.length-1]
+     const predicted=last+(last-prior[0])/(prior.length-1)
+     const actual=total(year).total_crimes
+     return {year,actual,predicted,absolute_error:Math.abs(actual-predicted),
+       naive:last,mean:prior.reduce((a,b)=>a+b,0)/prior.length}
+   }
+   const validation=Array.from({length:8},(_,i)=>evaluate(2011+i))
+   const data=Array.from({length:5},(_,i)=>evaluate(2019+i)).map(
+     ({year,actual,predicted,absolute_error})=>({evaluation_year:year,actual,predicted,absolute_error}))
+   const average=(f:(x:typeof data[number])=>number)=>data.reduce((s,r)=>s+f(r),0)/data.length
+   const metrics={MAE:average(r=>r.absolute_error),RMSE:Math.sqrt(average(r=>r.absolute_error**2)),MAPE:average(r=>100*r.absolute_error/r.actual)}
+   const comparison=(["naive","mean","predicted"] as const).map((field,i)=>({
+     model_id:"M0"+(i+1),model_name:["Naive","Mean","M03 Drift"][i],
+     MAE:validation.reduce((s,r)=>s+Math.abs(r.actual-r[field]),0)/validation.length
+   }))
+   return result({comparison:{data:result(comparison)},holdout:{data:{data,metrics}},
+     validation:{data:result(validation.map(({year,actual,predicted,absolute_error})=>({year,actual,predicted,absolute_error})))}})
  }
+
  if(path==="national/trend"||path==="population/national")return result(series)
  if(path.startsWith("national/year/"))return result(total(year))
  return result({source:"Synthetic demonstration",view:path,regions:areas.length,years:"2001–2024",records:areas.length*24,real_data:false})
