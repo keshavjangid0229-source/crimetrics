@@ -13,7 +13,7 @@ Explore trends, rates and regional differences in a crime analytics dashboard. *
 ## Try it
 
 - Compare annual totals and population-adjusted rates across 36 Indian states and union territories.
-- [Open the interactive India map](https://crimetrics.vercel.app/dashboard/geography), choose a year and hover briefly or tap to zoom into a state. Pick a city marker or search for Shahdara in Delhi. Compare the local breakdown with the state total. Colour represents volume of records, not individual risk.
+- [Open the interactive India map](https://crimetrics.vercel.app/dashboard/geography), choose a year and hover to preview totals. Click or tap a state to zoom into its main cities and areas. Pick a city marker or search for Shahdara in Delhi. Compare the local breakdown with the state total. Colour represents volume of records, not individual risk.
 - Explore illustrative model errors and export sample tables as CSV.
 
 [![Interactive India map showing simulated case counts and a state breakdown](docs/screenshots/geography.png)](https://crimetrics.vercel.app/dashboard/geography)
@@ -22,7 +22,7 @@ Explore trends, rates and regional differences in a crime analytics dashboard. *
 
 [Mobile view](docs/screenshots/mobile.png) · [Model view](docs/screenshots/models.png) · [Architecture](ARCHITECTURE.md) · [Licensing](docs/LICENSING.md)
 
-The map includes 7,682 selected cities, towns and localities. Names and coordinates © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered, deduplicated and matched to state boundaries. Coverage is partial. Simulated local counts add up to the displayed state totals and do not measure real crime or risk.
+The map shows up to six featured places per state or territory. Search covers 7,682 selected cities, towns and localities. Names and coordinates © [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Filtered, deduplicated and matched to state boundaries. Coverage is partial. Simulated local counts add up to the displayed state totals and do not measure real crime or risk.
 
 Map boundaries © [DataMeet India community](https://projects.datameet.org/maps/states/) via [geoBoundaries gbOpen](https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/), [CC BY 2.5 IN](https://creativecommons.org/licenses/by/2.5/in/). Simplified geometry, rounded coordinates and normalized names. Fixed boundaries illustrate all years. Title artwork uses SpaceX © MedRida 2022. Third-party materials are excluded from MIT.
 
