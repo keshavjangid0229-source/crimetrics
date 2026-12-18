@@ -25,7 +25,7 @@ const notes = [
   "State and union territory labels reflect historical boundaries. Changes in coverage can affect comparisons.",
   "Categories overlap. Do not add their counts. Missing records remain unavailable.",
   "Reported cases per 100,000 people using the reference population.  All populations and rates are fictional.",
-  "Select a fictional tile to compare counts. This grid is not a map of real places.",
+  "Explore India’s 36 states and union territories. All crime figures are simulated.",
   "M03 Drift · Training 2001–2018 · Rolling validation 2011–2018 · Holdout 2019–2023. Limited generalization. Interval calibration has not been established.",
   "Review coverage and missing values before comparing periods.",
   "The project repairs and standardizes annual records, reconciles state and national totals and preserves missing observations. Source verification remains pending.",
@@ -177,7 +177,7 @@ function View({ i }: { i: number }) {
         >
           <header>
             <h1>{names[i]}</h1>
-            <em>Synthetic data · Fictional regions</em>
+            <em>Synthetic data · Illustrative figures only</em>
           </header>
           <p>{notes[i]}</p>
           {i > 0 && i < 6 && (
@@ -334,10 +334,10 @@ function View({ i }: { i: number }) {
           {i === 4 && <StateRates start={start} year={year} />}
           {i === 5 && (
             <p>
-              Synthetic grid · All regions and counts are fictional.
+              Boundaries © DataMeet India community via geoBoundaries gbOpen · Simplified and rounded · Fixed for all years · <a href="https://creativecommons.org/licenses/by/2.5/in/">CC BY 2.5 IN</a>
             </p>
           )}
-          {i === 8 && <section><h2>Sample generator</h2><p>Nine fictional regions use a deterministic annual trend and a repeating cycle. Model scores are illustrative. No private API is contacted.</p></section>}
+          {i === 8 && <section><h2>Sample generator</h2><p>36 states and union territories use a deterministic annual trend and a repeating cycle. Model scores are illustrative. No private API is contacted.</p></section>}
           <h2>Research details</h2>
           {extras[i].split(" ").map((p) => (
             <Detail
