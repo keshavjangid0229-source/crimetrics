@@ -4,7 +4,7 @@
 
 [Open live demo](https://crimetrics.vercel.app) · [Explore the map](https://crimetrics.vercel.app/dashboard/geography) · [API documentation](ARCHITECTURE.md#api-boundary)
 
-Explore trends, rates and regional differences in a crime analytics dashboard. **All demo records, model scores and regions are synthetic.** No account is required. No private API is contacted.
+Explore trends, rates and regional differences in a crime analytics dashboard. **All demo records and model scores are synthetic.** No account is required. No private API is contacted.
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-151515) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6) [![Checks](https://github.com/keshavjangid0229-source/crimetrics/actions/workflows/ci.yml/badge.svg)](https://github.com/keshavjangid0229-source/crimetrics/actions/workflows/ci.yml)
 
@@ -12,13 +12,15 @@ Explore trends, rates and regional differences in a crime analytics dashboard. *
 
 ## Try it
 
-- Compare annual totals and population-adjusted rates across nine fictional regions.
-- Choose a year and select a red tile to see the category breakdown. Colour represents volume of records, not individual risk.
+- Compare annual totals and population-adjusted rates across 36 Indian states and union territories.
+- [Open the interactive India map](https://crimetrics.vercel.app/dashboard/geography), choose a year and select a state to see the category breakdown. Colour represents volume of records, not individual risk.
 - Explore illustrative model errors and export sample tables as CSV.
 
-![Interactive grid of synthetic regions](docs/screenshots/geography.png)
+[![Interactive India map showing simulated case counts and a state breakdown](docs/screenshots/geography.png)](https://crimetrics.vercel.app/dashboard/geography)
 
 [Mobile view](docs/screenshots/mobile.png) · [Model view](docs/screenshots/models.png) · [Architecture](ARCHITECTURE.md) · [Licensing](docs/LICENSING.md)
+
+Map boundaries © [DataMeet India community](https://projects.datameet.org/maps/states/) via [geoBoundaries gbOpen](https://www.geoboundaries.org/api/current/gbOpen/IND/ADM1/), [CC BY 2.5 IN](https://creativecommons.org/licenses/by/2.5/in/). Simplified geometry, rounded coordinates and normalized names. Fixed boundaries illustrate all years. Title artwork uses SpaceX © MedRida 2022. Third-party materials are excluded from MIT.
 
 ## Source guide
 

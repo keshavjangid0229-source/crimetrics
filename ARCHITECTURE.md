@@ -1,6 +1,6 @@
 # Frontend architecture
 
-The public application has no connection to the research service. It uses deterministic sample rows and an in-memory React Query cache. A year and region always resolve to the same figures. A schematic grid avoids suggesting the sample counts describe real jurisdictions.
+The public application has no connection to the research service. It uses deterministic sample rows and an in-memory React Query cache. A year and region always resolve to the same figures. The interactive India map uses fixed DataMeet boundaries and explicitly simulated counts.
 
 | Directory | Role |
 | --- | --- |
